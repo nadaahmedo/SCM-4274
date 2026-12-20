@@ -1,37 +1,46 @@
+
 $ErrorActionPreference = "Stop"
 
-$LogFile = ".\deployment.log"
+$ProjectPath = $PSScriptRoot
+$LogFile = Join-Path $ProjectPath "deployment.log"
 
 Start-Transcript -Path $LogFile -Append
 
-try {
-    Write-Host "Step 1: Building ServiceA..."
-    dotnet build .\ServiceA\ServiceA.csproj
+function Run-Command {
+    param(
+        [string]$Command,
+        [string[]]$Arguments
+    )
+
+    Write-Host "Running: $Command $Arguments"
+
+    & $Command @Arguments
 
     if ($LASTEXITCODE -ne 0) {
-        throw "ServiceA build failed"
+        throw "$Command failed with exit code $LASTEXITCODE"
     }
+}
+
+try {
+    Set-Location $ProjectPath
+
+    Write-Host "Step 1: Building ServiceA..."
+    Run-Command "dotnet" @("build", ".\ServiceA\ServiceA.csproj")
 
     Write-Host "Step 2: Building ServiceB..."
-    dotnet build .\ServiceB\ServiceB.csproj
+    Run-Command "dotnet" @("build", ".\ServiceB\ServiceB.csproj")
 
-    if ($LASTEXITCODE -ne 0) {
-        throw "ServiceB build failed"
-    }
+    Write-Host "Step 3: Running ServiceA Tests..."
+    Run-Command "dotnet" @("test", ".\ServiceA.Tests\ServiceA.Tests.csproj")
 
-    Write-Host "Step 3: Building Docker images..."
-    docker compose build
+    Write-Host "Step 4: Running ServiceB Tests..."
+    Run-Command "dotnet" @("test", ".\SCM4274.Tests\SCM4274.Tests.csproj")
 
-    if ($LASTEXITCODE -ne 0) {
-        throw "Docker build failed"
-    }
+    Write-Host "Step 5: Building Docker images..."
+    Run-Command "docker" @("compose", "build")
 
-    Write-Host "Step 4: Deploying to Kubernetes..."
-    & .\k8s\deploy.ps1
-
-    if ($LASTEXITCODE -ne 0) {
-        throw "Kubernetes deployment failed"
-    }
+    Write-Host "Step 6: Deploying to Kubernetes..."
+    & (Join-Path $ProjectPath "k8s\deploy.ps1")
 
     Write-Host "Deployment completed successfully!"
 }

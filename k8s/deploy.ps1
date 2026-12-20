@@ -1,37 +1,44 @@
+
 $ErrorActionPreference = "Stop"
 
-Write-Host "Creating namespace..."
+$K8sPath = $PSScriptRoot
 
-kubectl apply -f namespace.yaml
+function Apply-KubectlFile {
+    param([string]$FileName)
 
-if ($LASTEXITCODE -ne 0) {
-    throw "Namespace deployment failed"
+    $FilePath = Join-Path $K8sPath $FileName
+
+    if (-not (Test-Path $FilePath)) {
+        throw "File not found: $FilePath"
+    }
+
+    Write-Host "Applying $FileName..."
+
+    & kubectl apply -f $FilePath
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to apply $FileName"
+    }
 }
+
+Write-Host "Creating namespace..."
+Apply-KubectlFile "namespace.yaml"
 
 Write-Host "Creating JWT Secret..."
 
-& .\create-secret.ps1
+$SecretScript = Join-Path $K8sPath "create-secret.ps1"
+& $SecretScript
 
 if ($LASTEXITCODE -ne 0) {
     throw "JWT Secret creation failed"
 }
 
 Write-Host "Deploying ServiceB..."
-
-kubectl apply -f serviceb-deployment.yaml
-kubectl apply -f serviceb-service.yaml
-
-if ($LASTEXITCODE -ne 0) {
-    throw "ServiceB deployment failed"
-}
+Apply-KubectlFile "serviceb-deployment.yaml"
+Apply-KubectlFile "serviceb-service.yaml"
 
 Write-Host "Deploying ServiceA..."
-
-kubectl apply -f servicea-deployment.yaml
-kubectl apply -f servicea-service.yaml
-
-if ($LASTEXITCODE -ne 0) {
-    throw "ServiceA deployment failed"
-}
+Apply-KubectlFile "servicea-deployment.yaml"
+Apply-KubectlFile "servicea-service.yaml"
 
 Write-Host "Deployment completed successfully!"

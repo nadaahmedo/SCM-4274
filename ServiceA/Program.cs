@@ -244,16 +244,13 @@ app.MapGet("/enrolments", () =>
 
 app.MapPost("/enrolments", async (Enrolment request) =>
 {
-    if (request.Seats < 1)
-        return Results.BadRequest("Seats must be at least 1.");
+    if (!EnrolmentRules.IsValidSeatCount(request.Seats))
+    return Results.BadRequest("Seats must be between 1 and 5.");
 
-    if (request.Seats > 5)
-        return Results.BadRequest("Maximum seats allowed is 5.");
-
-    bool exists = enrolments.Any(e =>
-        e.TeamId == request.TeamId &&
-        e.CourseId == request.CourseId &&
-        e.Status == "Active");
+    bool exists = EnrolmentRules.HasActiveEnrolment(
+    enrolments,
+    request.TeamId,
+    request.CourseId);
 
     if (exists)
         return Results.BadRequest(
@@ -328,17 +325,14 @@ app.MapPut("/enrolments/{id:guid}", async (Guid id, Enrolment request) =>
     if (current.Status == "Cancelled")
         return Results.BadRequest("Cannot update a cancelled enrolment.");
 
-    if (request.Seats < 1)
-        return Results.BadRequest("Seats must be at least 1.");
+    if (!EnrolmentRules.IsValidSeatCount(request.Seats))
+    return Results.BadRequest("Seats must be between 1 and 5.");
 
-    if (request.Seats > 5)
-        return Results.BadRequest("Maximum seats allowed is 5.");
-
-    bool exists = enrolments.Any(e =>
-        e.Id != id &&
-        e.TeamId == request.TeamId &&
-        e.CourseId == request.CourseId &&
-        e.Status == "Active");
+        bool exists = EnrolmentRules.HasActiveEnrolment(
+        enrolments,
+        request.TeamId,
+        request.CourseId,
+        id);
 
     if (exists)
         return Results.BadRequest("Active enrolment already exists.");

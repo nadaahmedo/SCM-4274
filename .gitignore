@@ -1,0 +1,14 @@
+# Build files
+**/bin/
+**/obj/
+
+# Secrets
+.env
+.env.*
+!.env.example
+**/appsettings.*.json
+
+# User-specific files
+.vs/
+*.user
+*.suo
