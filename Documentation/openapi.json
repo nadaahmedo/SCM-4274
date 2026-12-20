@@ -1,0 +1,189 @@
+﻿{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SCM-4274 ServiceA API",
+    "version": "1.0.0",
+    "description": "REST API for Training Enrolment Management"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Enrolment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": "string",
+            "example": "Team05"
+          },
+          "courseId": {
+            "type": "string",
+            "example": "Course05"
+          },
+          "seats": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "resourceId": {
+            "type": "string",
+            "example": "4274-R2"
+          },
+          "status": {
+            "type": "string",
+            "example": "Active"
+          }
+        },
+        "required": [
+          "teamId",
+          "courseId",
+          "seats",
+          "resourceId"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "paths": {
+    "/enrolments": {
+      "get": {
+        "summary": "Get all enrolments",
+        "responses": {
+          "200": {
+            "description": "List of enrolments"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create an enrolment",
+        "description": "Creates an enrolment if the seat count is between 1 and 5 and no active enrolment already exists for the same team and course.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Enrolment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Enrolment created"
+          },
+          "400": {
+            "description": "Validation or capacity error"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "503": {
+            "description": "Service B unavailable"
+          }
+        }
+      }
+    },
+    "/enrolments/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Get enrolment by ID",
+        "responses": {
+          "200": {
+            "description": "Enrolment found"
+          },
+          "404": {
+            "description": "Enrolment not found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update an enrolment",
+        "description": "Admin role required.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Enrolment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enrolment updated"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Enrolment not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Cancel an enrolment",
+        "description": "Admin role required.",
+        "responses": {
+          "200": {
+            "description": "Enrolment cancelled"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Enrolment not found"
+          }
+        }
+      }
+    }
+  }
+}

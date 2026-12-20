@@ -1,0 +1,27 @@
+﻿### SOAP - Check Availability (Valid Request)
+POST http://localhost:5000/EnrolmentSoap
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IEnrolmentSoapService/CheckAvailability"
+
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/">
+  <s:Body>
+    <CheckAvailability xmlns="http://tempuri.org/">
+      <resourceId>4274-R2</resourceId>
+      <seats>2</seats>
+    </CheckAvailability>
+  </s:Body>
+</s:Envelope>
+
+### SOAP - Check Availability (Invalid Resource)
+POST http://localhost:5000/EnrolmentSoap
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IEnrolmentSoapService/CheckAvailability"
+
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/">
+  <s:Body>
+    <CheckAvailability xmlns="http://tempuri.org/">
+      <resourceId>INVALID</resourceId>
+      <seats>2</seats>
+    </CheckAvailability>
+  </s:Body>
+</s:Envelope>
