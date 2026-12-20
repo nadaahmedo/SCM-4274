@@ -19,8 +19,8 @@ services:
       - "5000:5000"
     environment:
       SERVICE_B_URL: http://serviceb:5001
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
-      JWT_ISSUER: ${JWT_ISSUER:?JWT_ISSUER is required}
-      JWT_AUDIENCE: ${JWT_AUDIENCE:?JWT_AUDIENCE is required}
+      JWT_SECRET: ${JWT_SECRET-}
+      JWT_ISSUER: ${JWT_ISSUER-}
+      JWT_AUDIENCE: ${JWT_AUDIENCE-}
     depends_on:
       - serviceb
