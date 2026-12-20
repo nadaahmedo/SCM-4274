@@ -37,10 +37,22 @@ try {
     Run-Command "dotnet" @("test", ".\SCM4274.Tests\SCM4274.Tests.csproj")
 
     Write-Host "Step 5: Building Docker images..."
-    Run-Command "docker" @("compose", "build")
+
+    $DockerCompose = Get-Command docker-compose -ErrorAction SilentlyContinue
+
+    if ($DockerCompose) {
+        Run-Command "docker-compose" @("build")
+    }
+    else {
+        Run-Command "docker" @("compose", "build")
+    }
 
     Write-Host "Step 6: Deploying to Kubernetes..."
     & (Join-Path $ProjectPath "k8s\deploy.ps1")
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Kubernetes deployment failed with exit code $LASTEXITCODE"
+    }
 
     Write-Host "Deployment completed successfully!"
 }
