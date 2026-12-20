@@ -1,0 +1,2 @@
+obj\Debug\net11.0\Protos/Capacity.cs \
+obj\Debug\net11.0\Protos/CapacityGrpc.cs: Protos/capacity.proto

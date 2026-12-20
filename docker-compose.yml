@@ -1,0 +1,26 @@
+
+services:
+  serviceb:
+    build:
+      context: ./ServiceB
+      dockerfile: Dockerfile
+    image: scm-4274-serviceb:1.0
+    container_name: serviceb
+    expose:
+      - "5001"
+
+  servicea:
+    build:
+      context: ./ServiceA
+      dockerfile: Dockerfile
+    image: scm-4274-servicea:1.0
+    container_name: servicea
+    ports:
+      - "5000:5000"
+    environment:
+      SERVICE_B_URL: http://serviceb:5001
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      JWT_ISSUER: ${JWT_ISSUER:?JWT_ISSUER is required}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?JWT_AUDIENCE is required}
+    depends_on:
+      - serviceb

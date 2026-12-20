@@ -1,0 +1,13 @@
+
+{
+  "assignmentNumber": 4274,
+  "project": "Training",
+  "namespace": "scm-4274",
+  "resources": {
+    "4274-R1": 4294,
+    "4274-R2": 4299,
+    "4274-R3": 4304
+  },
+  "maxSeatsPerEnrolment": 5,
+  "maxActiveEnrolmentsPerTeamPerCourse": 1
+}
